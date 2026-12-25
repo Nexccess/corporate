@@ -1796,9 +1796,33 @@ function projectCInquiryAttribution() {
     const q = new URLSearchParams(window.location.search);
     const source = q.get('project_c_source') || '';
     const article = q.get('project_c_article') || '';
-    const allowed = ['facebook','hatena','threads','note','linkedin','google_search','bing_search','article_unknown'];
+    const allowed = ['facebook','hatena','threads','note','linkedin','google_search','bing_search','article_unknown','lp_referral'];
     if (allowed.includes(source) && /^[a-z0-9][a-z0-9-]{0,63}$/.test(article)) {
       return { project_c_source: source, project_c_article: article };
+    }
+    const social = ['facebook','hatena','threads','note','linkedin'];
+    const utm = q.get('utm_source') || '';
+    if (q.get('utm_campaign') === 'project_c' && q.get('utm_medium') === 'organic_social' && social.includes(utm)) {
+      return { project_c_source: utm, project_c_article: 'corporate-lp' };
+    }
+    let host = '';
+    try { host = new URL(document.referrer).hostname.toLowerCase(); } catch (e) {}
+    const lp = {
+      'keiei.pathflow.org':'keiei-lp',
+      'shigyo.pathflow.org':'shigyo-lp',
+      'souzoku.pathflow.org':'souzoku-lp',
+      'www.seisakukinyukouko.site':'seisakukinyukouko-lp',
+      'seisakukinyukouko.site':'seisakukinyukouko-lp',
+      'fudousan-tanpo.tokyo':'fudousan-tanpo-lp'
+    };
+    if (Object.prototype.hasOwnProperty.call(lp, host)) {
+      return { project_c_source: 'lp_referral', project_c_article: lp[host] };
+    }
+    if (/^(www\.)?google\.(com|co\.jp)$/.test(host)) {
+      return { project_c_source: 'google_search', project_c_article: 'corporate-lp' };
+    }
+    if (/^(www\.)?bing\.com$/.test(host)) {
+      return { project_c_source: 'bing_search', project_c_article: 'corporate-lp' };
     }
   } catch (e) {}
   return {};
